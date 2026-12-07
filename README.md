@@ -108,10 +108,13 @@ marvel-dynamic-portfolio/
 ## Screenshots & Dynamic Update Proof
 
 ### 1. Public Portfolio (Initial State)
-![Public Portfolio Before](screenshots/image.png)
+<img width="1000" height="962" alt="download" src="https://github.com/user-attachments/assets/8491416b-8318-460c-95a5-67a0396ebd23" />
+
 
 ### 2. Admin Dashboard (Content Management)
-![Admin Dashboard](screenshots/image(1).png)
+<img width="867" height="1000" alt="download" src="https://github.com/user-attachments/assets/239276b1-305e-46c8-ad21-b406e59a24dc" />
+
 
 ### 3. Public Portfolio (After Dynamic Update)
-![Public Portfolio Updated](screenshots/image(2).png)
+<img width="938" height="1000" alt="download" src="https://github.com/user-attachments/assets/69251873-46da-4299-80db-d9c165fe4eff" />
+
