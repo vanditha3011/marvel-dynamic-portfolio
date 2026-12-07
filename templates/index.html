@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vanditha DR — Portfolio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #0f172a; color: #f8fafc; line-height: 1.6; }
+    header { background: #1e293b; padding: 1.2rem 8%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+    header h2 { color: #38bdf8; }
+    header a { color: #f8fafc; text-decoration: none; background: #0284c7; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; font-size: 0.9rem; }
+    header a:hover { background: #0369a1; }
+    .container { max-width: 960px; margin: 2.5rem auto; padding: 0 1.5rem; }
+    .hero { background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid #334155; padding: 2.5rem; border-radius: 12px; margin-bottom: 2rem; }
+    .hero h1 { font-size: 2.4rem; color: #38bdf8; }
+    .hero .subtitle { color: #94a3b8; font-weight: 600; margin-bottom: 1rem; }
+    section { margin-bottom: 2.5rem; }
+    section h2 { font-size: 1.5rem; margin-bottom: 1rem; border-left: 4px solid #38bdf8; padding-left: 0.75rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .card { background: #1e293b; border: 1px solid #334155; padding: 1.25rem; border-radius: 10px; }
+    .card h3 { color: #38bdf8; margin-bottom: 0.4rem; }
+    .badge { display: inline-block; background: #0f172a; color: #38bdf8; border: 1px solid #38bdf8; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.8rem; margin-top: 0.5rem; }
+    .ach-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+    .ach-list li { background: #1e293b; border: 1px solid #334155; padding: 1rem 1.25rem; border-radius: 8px; }
+    footer { text-align: center; color: #64748b; padding: 2rem 0; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>Portfolio</h2>
+    <a href="/admin">Admin Dashboard →</a>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <h1 id="name">Loading...</h1>
+      <p class="subtitle" id="college"></p>
+      <p id="bio"></p>
+    </div>
+
+    <section>
+      <h2>Skills</h2>
+      <div class="grid" id="skills-grid"></div>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      <div class="grid" id="projects-grid"></div>
+    </section>
+
+    <section>
+      <h2>Achievements</h2>
+      <ul class="ach-list" id="achievements-list"></ul>
+    </section>
+  </div>
+
+  <footer>Built with Python Flask & REST API • UVCE MARVEL</footer>
+
+  <script>
+    async function loadPortfolio() {
+      const res = await fetch('/api/portfolio');
+      const data = await res.json();
+
+      document.getElementById('name').textContent = data.name;
+      document.getElementById('college').textContent = data.college;
+      document.getElementById('bio').textContent = data.bio;
+
+      const skillsGrid = document.getElementById('skills-grid');
+      skillsGrid.innerHTML = data.skills.map(s => `
+        <div class="card">
+          <h3>${s.name}</h3>
+          <span class="badge">${s.level}</span>
+        </div>
+      `).join('');
+
+      const projectsGrid = document.getElementById('projects-grid');
+      projectsGrid.innerHTML = data.projects.map(p => `
+        <div class="card">
+          <h3>${p.title}</h3>
+          <p>${p.description}</p>
+          <span class="badge">${p.tech}</span>
+        </div>
+      `).join('');
+
+      const achList = document.getElementById('achievements-list');
+      achList.innerHTML = data.achievements.map(a => `<li>🏆 ${a.title}</li>`).join('');
+    }
+    loadPortfolio();
+  </script>
+</body>
+</html>
