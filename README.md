@@ -10,20 +10,13 @@ A full-stack personal portfolio web application with an integrated administrativ
 
 ## System Architecture
 
-```text
-+-----------------------+         HTTP / JSON         +------------------------+
-
-|   Public Portfolio    | <-------------------------> |                        |
-|   (templates/index)   |         GET /api/portfolio  |   Python Flask Server  |
-+-----------------------+                             |        (app.py)        |
-
-                                                      |                        |
-+-----------------------+         HTTP / JSON         |  In-Memory Data Store  |
-
-|    Admin Dashboard    | <-------------------------> |      (port_data)       |
-|   (templates/admin)   |   GET / POST / PUT / DELETE |                        |
-+-----------------------+                             +------------------------+
+```mermaid
+flowchart LR
+    A["Public Portfolio<br/>(templates/index.html)"] <-->|"GET /api/portfolio<br/>(JSON)"| C["Python Flask Server<br/>(app.py)"]
+    B["Admin Dashboard<br/>(templates/admin.html)"] <-->|"GET / POST / PUT / DELETE<br/>(JSON)"| C
+    C <-->|"Read / Write"| D[("In-Memory Data Store<br/>(port_data dict)")]
 ```
+
 
 - **Frontend (`templates/index.html`, `templates/admin.html`):** Responsive HTML5, CSS3 (Grid/Flexbox), and Vanilla JavaScript using the Fetch API (`async/await`) to render data dynamically and perform asynchronous CRUD updates without page reloads.
 - **Backend (`app.py`):** Lightweight Python Flask server serving HTML views and RESTful JSON endpoints with input validation and standard HTTP status codes (`200`, `201`, `400`, `404`).
