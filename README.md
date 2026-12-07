@@ -103,3 +103,15 @@ marvel-dynamic-portfolio/
 ## Known Limitations
 - **In-Memory Data Persistence:** Data is stored in server RAM (`port_data`). If the server restarts or spins down due to inactivity on free cloud hosting, runtime changes reset to the default values defined in `app.py`.
 - **Single-User Demonstration Mode:** The `/admin` route is publicly accessible without session authentication for ease of evaluation.
+---
+
+## Screenshots & Dynamic Update Proof
+
+### 1. Public Portfolio (Initial State)
+![Public Portfolio Before](screenshots/image.png)
+
+### 2. Admin Dashboard (Content Management)
+![Admin Dashboard](screenshots/image(1).png)
+
+### 3. Public Portfolio (After Dynamic Update)
+![Public Portfolio Updated](screenshots/image(2).png)
