@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Vanditha DR</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #0f172a; color: #f8fafc; line-height: 1.6; }
+    header { background: #1e293b; padding: 1.2rem 8%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+    header h2 { color: #38bdf8; }
+    header a { color: #f8fafc; text-decoration: none; background: #0284c7; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; font-size: 0.9rem; }
+    .container { max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; display: flex; flex-direction: column; gap: 2rem; }
+    .panel { background: #1e293b; border: 1px solid #334155; padding: 1.5rem; border-radius: 12px; }
+    .panel h3 { color: #38bdf8; margin-bottom: 1rem; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+    input, textarea, select { background: #0f172a; border: 1px solid #475569; color: #f8fafc; padding: 0.65rem; border-radius: 6px; flex: 1; min-width: 180px; }
+    button { background: #0284c7; color: white; border: none; padding: 0.65rem 1.2rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    button:hover { background: #0369a1; }
+    .btn-edit { background: #eab308; color: #0f172a; padding: 0.35rem 0.75rem; font-size: 0.85rem; }
+    .btn-del { background: #ef4444; padding: 0.35rem 0.75rem; font-size: 0.85rem; }
+    .item-row { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 0.75rem 1rem; border-radius: 8px; margin-top: 0.5rem; border: 1px solid #334155; gap: 1rem; }
+    .actions { display: flex; gap: 0.5rem; }
+    #status { position: fixed; bottom: 20px; right: 20px; background: #22c55e; color: #0f172a; padding: 0.75rem 1.25rem; border-radius: 8px; font-weight: 700; display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>Admin Dashboard</h2>
+    <a href="/">← View Public Portfolio</a>
+  </header>
+
+  <div id="status">Saved!</div>
+
+  <div class="container">
+    <!-- PROFILE SECTION -->
+    <div class="panel">
+      <h3>Edit Profile</h3>
+      <div class="form-row">
+        <input id="p-name" placeholder="Name" />
+        <input id="p-college" placeholder="College / Title" />
+      </div>
+      <div class="form-row">
+        <textarea id="p-bio" rows="2" placeholder="Bio"></textarea>
+      </div>
+      <button onclick="saveProfile()">Update Profile</button>
+    </div>
+
+    <!-- SKILLS SECTION -->
+    <div class="panel">
+      <h3>Manage Skills</h3>
+      <div class="form-row">
+        <input id="s-name" placeholder="New Skill (e.g., C Programming)" />
+        <select id="s-level">
+          <option value="Beginner">Beginner</option>
+          <option value="Intermediate">Intermediate</option>
+          <option value="Advanced">Advanced</option>
+        </select>
+        <button onclick="addSkill()">Add Skill</button>
+      </div>
+      <div id="skills-list"></div>
+    </div>
+
+    <!-- PROJECTS SECTION -->
+    <div class="panel">
+      <h3>Manage Projects</h3>
+      <div class="form-row">
+        <input id="pr-title" placeholder="Project Title" />
+        <input id="pr-tech" placeholder="Tech Stack (e.g., Python, Flask)" />
+      </div>
+      <div class="form-row">
+        <input id="pr-desc" placeholder="Short Project Description" />
+        <button onclick="addProject()">Add Project</button>
+      </div>
+      <div id="projects-list"></div>
+    </div>
+
+    <!-- ACHIEVEMENTS SECTION -->
+    <div class="panel">
+      <h3>Manage Achievements</h3>
+      <div class="form-row">
+        <input id="a-title" placeholder="New Achievement" />
+        <button onclick="addAchievement()">Add Achievement</button>
+      </div>
+      <div id="achievements-list"></div>
+    </div>
+  </div>
+
+  <script>
+    function toast(msg) {
+      const el = document.getElementById('status');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 2000);
+    }
+
+    async function loadAdmin() {
+      const res = await fetch('/api/portfolio');
+      const data = await res.json();
+
+      document.getElementById('p-name').value = data.name;
+      document.getElementById('p-college').value = data.college;
+      document.getElementById('p-bio').value = data.bio;
+
+      document.getElementById('skills-list').innerHTML = data.skills.map(s => `
+        <div class="item-row">
+          <span><strong>${s.name}</strong> (${s.level})</span>
+          <div class="actions">
+            <button class="btn-edit" onclick="editSkill(${s.id}, '${s.name}', '${s.level}')">Edit</button>
+            <button class="btn-del" onclick="deleteItem('/api/skills/${s.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('projects-list').innerHTML = data.projects.map(p => `
+        <div class="item-row">
+          <div><strong>${p.title}</strong> — ${p.description} <em>(${p.tech})</em></div>
+          <div class="actions">
+            <button class="btn-edit" onclick="editProject(${p.id}, '${p.title.replace(/'/g, "\\'")}', '${p.description.replace(/'/g, "\\'")}', '${p.tech.replace(/'/g, "\\'")}')">Edit</button>
+            <button class="btn-del" onclick="deleteItem('/api/projects/${p.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('achievements-list').innerHTML = data.achievements.map(a => `
+        <div class="item-row">
+          <span>🏆 ${a.title}</span>
+          <button class="btn-del" onclick="deleteItem('/api/achievements/${a.id}')">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    async function saveProfile() {
+      const name = document.getElementById('p-name').value;
+      const college = document.getElementById('p-college').value;
+      const bio = document.getElementById('p-bio').value;
+      const res = await fetch('/api/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, college, bio })
+      });
+      if (res.ok) { toast('Profile updated!'); loadAdmin(); }
+      else alert('Name and Bio are required!');
+    }
+
+    async function addSkill() {
+      const name = document.getElementById('s-name').value;
+      const level = document.getElementById('s-level').value;
+      const res = await fetch('/api/skills', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, level })
+      });
+      if (res.ok) { document.getElementById('s-name').value = ''; toast('Skill added!'); loadAdmin(); }
+      else alert('Enter a skill name!');
+    }
+
+    async function editSkill(id, oldName, oldLevel) {
+      const name = prompt('Edit Skill Name:', oldName);
+      if (!name) return;
+      const level = prompt('Edit Level (Beginner / Intermediate / Advanced):', oldLevel) || oldLevel;
+      const res = await fetch(`/api/skills/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, level })
+      });
+      if (res.ok) { toast('Skill updated!'); loadAdmin(); }
+    }
+
+    async function addProject() {
+      const title = document.getElementById('pr-title').value;
+      const description = document.getElementById('pr-desc').value;
+      const tech = document.getElementById('pr-tech').value;
+      const res = await fetch('/api/projects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, description, tech })
+      });
+      if (res.ok) {
+        document.getElementById('pr-title').value = '';
+        document.getElementById('pr-desc').value = '';
+        document.getElementById('pr-tech').value = '';
+        toast('Project added!');
+        loadAdmin();
+      } else alert('Title and Description are required!');
+    }
+
+    async function editProject(id, oldTitle, oldDesc, oldTech) {
+      const title = prompt('Edit Project Title:', oldTitle);
+      if (!title) return;
+      const description = prompt('Edit Description:', oldDesc);
+      if (!description) return;
+      const tech = prompt('Edit Tech Stack:', oldTech) || oldTech;
+      const res = await fetch(`/api/projects/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, description, tech })
+      });
+      if (res.ok) { toast('Project updated!'); loadAdmin(); }
+    }
+
+    async function addAchievement() {
+      const title = document.getElementById('a-title').value;
+      const res = await fetch('/api/achievements', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title })
+      });
+      if (res.ok) { document.getElementById('a-title').value = ''; toast('Achievement added!'); loadAdmin(); }
+      else alert('Enter an achievement!');
+    }
+
+    async function deleteItem(url) {
+      await fetch(url, { method: 'DELETE' });
+      toast('Deleted!');
+      loadAdmin();
+    }
+
+    loadAdmin();
+  </script>
+</body>
+</html>
