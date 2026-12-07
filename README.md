@@ -3,8 +3,8 @@
 A full-stack personal portfolio web application with an integrated administrative dashboard built for **UVCE MARVEL R&D Lab (Level 0 — Task 2)**. It allows the portfolio owner to dynamically add, view, update, and delete profile details, skills, projects, and achievements through a browser interface without modifying source code.
 
 ## Live Application Links
-- **Public Portfolio:** https://onrender.com
-- **Admin Dashboard:** https://onrender.com
+- **Public Portfolio:** https://marvel-dynamic-portfolio.onrender.com/
+- **Admin Dashboard:** https://marvel-dynamic-portfolio.onrender.com/admin
 
 
 ---
